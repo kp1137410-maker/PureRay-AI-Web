@@ -1,4 +1,3 @@
-
 import express from 'express';
 import { GoogleGenAI } from '@google/genai';
 
@@ -15,7 +14,7 @@ app.post('/api/analyze', async (req, res) => {
     const prompt = `Analyze this ${category || 'product'} image for safety, expiry date, batch number, FSSAI/drug license, ingredients, and adulteration cues. Question: ${userQuestion || 'Full safety check'}. Mode: ${mode || 'scan'}. Respond strictly in clean JSON with fields: score (0-100), status ("SAFE" | "CAUTION" | "AVOID"), title, summary, hindiSummary, alerts (array of strings), details (array of {label, value}).`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-lite',
+      model: 'gemini-3.6-flash-lite',
       contents: [{ inlineData: { data: cleanBase64, mimeType: mimeType || 'image/jpeg' } }, prompt]
     });
 
