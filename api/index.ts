@@ -1,4 +1,3 @@
-
 import express from 'express';
 import { GoogleGenAI } from '@google/genai';
 
@@ -13,59 +12,56 @@ app.post('/api/analyze', async (req, res) => {
     const { imageBase64, mimeType, category, userQuestion } = req.body;
     const cleanBase64 = imageBase64.replace(/^data:[^;]+;base64,/, '');
 
-    const prompt = `You are PureRay AI, an Indian food, medicine, and cosmetic safety scanner. Analyze this ${category || 'product'} image carefully. User question: ${userQuestion || 'Full safety check'}.
-Return ONLY valid JSON (no markdown) with exact keys:
+    const prompt = `You are PureRay AI, an Indian food, drink, medicine, and cosmetic safety scanner. Analyze this ${category || 'product'} image carefully. Question: ${userQuestion || 'Full safety check'}.
+Return ONLY valid JSON (no markdown) matching this exact schema:
 {
-  "safetyScore": 85,
-  "score": 85,
+  "photoQuality": "CLEAR",
   "verdict": "SAFE",
-  "status": "SAFE",
-  "riskLevel": "LOW",
-  "productName": "Detected Product Name",
-  "brand": "Brand Name",
-  "category": "${category || 'Medicine'}",
-  "batchNumber": "Detected or Not visible",
-  "expiryDate": "Detected or Not visible",
-  "mfgDate": "Detected or Not visible",
-  "fssaiNumber": "Detected or Not applicable",
-  "summary": "Clear English safety summary",
-  "hindiSummary": "सरल हिंदी में पूरी सुरक्षा रिपोर्ट और सलाह",
-  "ingredients": ["item 1", "item 2"],
-  "warnings": ["warning if any"],
-  "alerts": ["alert if any"],
-  "recommendations": ["practical advice"],
-  "details": [{"label": "Expiry", "value": "Checked"}, {"label": "Batch", "value": "Checked"}]
+  "safetyScore": 85,
+  "itemCategory": "medicine",
+  "verdictTitleEn": "Safe to Use - Valid Label",
+  "verdictTitleHi": "सुरक्षित - लेबल और विवरण सही हैं",
+  "itemDetected": "Product Name",
+  "summaryEn": "Detailed English analysis of label, expiry, batch, and safety.",
+  "summaryHi": "सरल हिंदी में पूरी सुरक्षा जांच, एक्सपायरी और सलाह।",
+  "packagingDetails": {
+    "brandOrLabel": "Brand Name",
+    "fssaiNumber": "Not applicable or number",
+    "fssaiFormatValid": "not applicable",
+    "batchNumber": "Batch number or Not visible",
+    "expiryDate": "Expiry date or Not visible",
+    "mrpText": "MRP or Not visible",
+    "hologramOrSpellingNotes": "Packaging print and spelling look authentic."
+  },
+  "ingredientsOrSalts": [
+    { "name": "Active Ingredient", "roleEn": "Primary role", "roleHi": "मुख्य कार्य", "concern": "low" }
+  ],
+  "dietaryStatus": {
+    "vegStatus": "Unknown",
+    "jainFriendly": "Check Label",
+    "halalStatus": "Unclear",
+    "noteEn": "Dietary note",
+    "noteHi": "आहार संबंधी जानकारी"
+  },
+  "healthAlerts": [
+    { "condition": "general", "labelEn": "Usage Note", "labelHi": "उपयोग निर्देश", "status": "safe", "detailEn": "Follow dosage.", "detailHi": "निर्देशानुसार उपयोग करें।" }
+  ],
+  "checks": [
+    { "labelEn": "Expiry & Batch", "labelHi": "एक्सपायरी और बैच", "status": "pass", "detailEn": "Checked from image.", "detailHi": "फोटो से जांच की गई।" }
+  ],
+  "evidenceBox": {
+    "exactObservations": ["Clear text visible on strip/pack"]
+  }
 }`;
 
-    const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
-    try {
-      const list = await ai.models.list();
-      for await (const m of list) {
-        const n = (m.name || '').replace('models/', '');
-        if (n.includes('flash') && !n.includes('image') && !n.includes('audio') && !n.includes('2.5') && !n.includes('2.0')) {
-          modelsToTry.unshift(n);
-        }
-      }
-    } catch {}
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.5-flash-lite',
+      contents: [{ inlineData: { data: cleanBase64, mimeType: mimeType || 'image/jpeg' } }, prompt]
+    });
 
-    let response;
-    let lastError: any;
-    for (const model of [...new Set(modelsToTry)]) {
-      try {
-        response = await ai.models.generateContent({
-          model,
-          contents: [{ inlineData: { data: cleanBase64, mimeType: mimeType || 'image/jpeg' } }, prompt]
-        });
-        if (response?.text) break;
-      } catch (err) {
-        lastError = err;
-      }
-    }
-
-    if (!response?.text) throw lastError || new Error('Model unavailable');
-    const cleanJson = response.text.replace(/```json|```/g, '').trim();
-    const data = JSON.parse(cleanJson);
-    res.json(data);
+    const raw = (response.text || '').replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(raw);
+    res.json(parsed);
   } catch (e: any) {
     res.status(500).json({ error: e.message || 'Analysis failed' });
   }
