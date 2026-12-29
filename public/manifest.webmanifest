@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "PureRay AI",
+  "short_name": "PureRay AI",
+  "description": "Scan medicine strips, spice packets, and 30-second FSSAI kitchen purity tests with Gemini AI.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D6E52",
+  "theme_color": "#0D6E52",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

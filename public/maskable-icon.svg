@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="PureRay AI Maskable Logo">
+  <defs>
+    <linearGradient id="prBgFull" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#118663" />
+      <stop offset="100%" stop-color="#074432" />
+    </linearGradient>
+    <linearGradient id="prLeafFull" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E2F8EE" />
+    </linearGradient>
+    <linearGradient id="prRayGlowFull" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A7F3D0" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#A7F3D0" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="prBeamFull" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0" />
+      <stop offset="20%" stop-color="#D1FAE5" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="80%" stop-color="#D1FAE5" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#prBgFull)" />
+
+  <g transform="translate(256 256) scale(5.6) translate(-32 -32)">
+    <path
+      d="M32 6L53 14.2V30C53 43.2 43.8 53 32 57.5C20.2 53 11 43.2 11 30V14.2L32 6Z"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-width="3.2"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M44 18.8C34 18.8 24 23.6 21 34C20.2 36.7 20.1 39.6 21 42.1C24.7 42 29.4 41 33.4 38.2C40.2 33.6 43.8 26.8 44 18.8Z"
+      fill="url(#prLeafFull)"
+    />
+    <path
+      d="M18 45C22.8 39.6 29.8 32 39 24.5"
+      fill="none"
+      stroke="#0D6E52"
+      stroke-width="2.1"
+      stroke-linecap="round"
+    />
+    <rect x="12" y="31.5" width="40" height="9" fill="url(#prRayGlowFull)" />
+    <rect x="12" y="30.2" width="40" height="2.4" rx="1.2" fill="url(#prBeamFull)" />
+  </g>
+</svg>

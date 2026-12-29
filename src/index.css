@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-radar-bg: #F6F8F7;
+  --color-radar-surface: #FFFFFF;
+  --color-radar-border: #E0E6E3;
+  --color-radar-ink: #12201B;
+  --color-radar-muted: #51615B;
+  --color-radar-accent: #0D6E52;
+  --color-radar-accent-hover: #095741;
+  --color-radar-safe: #0F7A47;
+  --color-radar-safe-bg: #EAF7F0;
+  --color-radar-danger: #C82828;
+  --color-radar-danger-bg: #FDF0F0;
+  --color-radar-warn: #B45309;
+  --color-radar-warn-bg: #FEF7EA;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-radar-bg);
+    color: var(--color-radar-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button, a, input, textarea, select {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D6E52];
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

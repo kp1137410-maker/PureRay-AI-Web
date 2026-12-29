@@ -1,0 +1,6 @@
+{
+  "name": "PureRay AI",
+  "description": "Detect counterfeit medicines and adulterated food in Indian households using your phone camera and Gemini AI, with guided 30-second FSSAI kitchen purity tests and one-tap complaint drafting in Hindi and English.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
