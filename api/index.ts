@@ -2,18 +2,26 @@ import express from 'express';
 import { GoogleGenAI } from '@google/genai';
 
 const app = express();
-app.use(express.json({ limit: '15mb' }));
+app.use(express.json({ limit: '20mb' }));
 
 app.post('/api/analyze', async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
     if (!apiKey) return res.status(500).json({ error: 'API key missing' });
     const ai = new GoogleGenAI({ apiKey });
-    const { imageBase64, mimeType, category, userQuestion } = req.body;
-    const cleanBase64 = imageBase64.replace(/^data:[^;]+;base64,/, '');
 
-    const prompt = `You are PureRay AI, an Indian food, drink, medicine, and cosmetic safety scanner. Analyze this ${category || 'product'} image carefully. Question: ${userQuestion || 'Full safety check'}.
-Return ONLY valid JSON (no markdown) matching this exact schema:
+    const body = req.body || {};
+    const rawImg = body.imageBase64 || body.image || body.base64 || body.data || body.file || '';
+    if (!rawImg || typeof rawImg !== 'string') {
+      return res.status(400).json({ error: 'No image received: keys=' + Object.keys(body).join(',') });
+    }
+
+    const mimeMatch = rawImg.match(/^data:([^;]+);base64,/);
+    const mimeType = body.mimeType || (mimeMatch ? mimeMatch[1] : 'image/jpeg');
+    const cleanBase64 = rawImg.replace(/^data:[^;]+;base64,/, '');
+
+    const prompt = `You are PureRay AI, an Indian food, drink, medicine, and cosmetic safety scanner. Analyze this ${body.category || body.itemCategory || 'product'} image carefully. Question: ${body.userQuestion || body.question || 'Full safety check'}.
+Return ONLY valid JSON matching this exact schema:
 {
   "photoQuality": "CLEAR",
   "verdict": "SAFE",
@@ -56,11 +64,11 @@ Return ONLY valid JSON (no markdown) matching this exact schema:
 
     const response = await ai.models.generateContent({
       model: 'gemini-3.5-flash-lite',
-      contents: [{ inlineData: { data: cleanBase64, mimeType: mimeType || 'image/jpeg' } }, prompt]
+      config: { responseMimeType: 'application/json' },
+      contents: [{ inlineData: { data: cleanBase64, mimeType } }, prompt]
     });
 
-    const raw = (response.text || '').replace(/```json|```/g, '').trim();
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse((response.text || '{}').trim());
     res.json(parsed);
   } catch (e: any) {
     res.status(500).json({ error: e.message || 'Analysis failed' });
